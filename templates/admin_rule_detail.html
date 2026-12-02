@@ -1,0 +1,14 @@
+{% extends "admin_base.html" %}
+{% block title %}Rule {{ rule.rule_id }}{% endblock %}
+{% block admin %}
+<a href="{{ url_for('admin_rules') }}" class="small"><i class="bi bi-arrow-left"></i> All rules</a>
+<h1 class="h3 my-3">Rule {{ rule.rule_id }}</h1>
+<div class="card-x p-4">
+  <p class="mb-3">{{ rule.description }}</p>
+  <h6>IF</h6>
+  <ul>{% for cond in rule.conditions %}<li>{{ describe_condition(cond) }}</li>{% endfor %}</ul>
+  <h6>THEN</h6><p>Recommend <strong>{{ career.name }}</strong> ({{ career.category }})</p>
+  <h6>Explanation</h6><p>{{ rule.explanation }}</p>
+  <div class="d-flex gap-2"><span class="badge badge-soft">Weight {{ rule.weight|int }}</span><span class="badge badge-soft">{{ rule.category }}</span></div>
+</div>
+{% endblock %}

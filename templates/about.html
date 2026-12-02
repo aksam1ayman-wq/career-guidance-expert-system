@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:960px">
+  <div class="text-center mb-5"><span class="pill mb-2"><i class="bi bi-info-circle"></i> About</span><h1 class="h2">How the expert system works</h1>
+    <p class="text-muted-2">CareerPath AI is an academic Artificial Intelligence project. It is a classic rule-based expert system, not a chatbot and not a machine learning model.</p></div>
+  <div class="row g-4">
+    {% for icon, title, text in [
+      ('bi-database', 'Knowledge Base', 'Ten careers are stored as structured records: required skills with minimum levels, related interests, personality profile, learning resources and a roadmap.'),
+      ('bi-list-check', 'Production Rules', 'More than 30 IF-THEN rules link combinations of skills, interests, personality and preferences to careers. Each rule has an ID, weight and a human-readable explanation.'),
+      ('bi-diagram-3', 'Forward Chaining', 'Your answers become facts. Derivation rules assert new facts (such as Logical Thinking) until nothing new can be derived. Then every recommendation rule is matched as full, partial or none.'),
+      ('bi-calculator', 'Weighted Scoring', 'Technical skills 40%, interests 25%, personality 15%, education 10% and work preferences 10%. Unanswered inputs are handled, never silently counted as zero.'),
+      ('bi-chat-left-text', 'Explanation Facility', 'Each recommendation lists matched skills and interests, the rules that fired, unmet requirements and skills to improve, all computed from the real inference run.'),
+      ('bi-exclamation-triangle', 'Limits', 'Scores are heuristic guidance, not scientifically validated probabilities of career success. Use them together with advice from mentors and your own research.')] %}
+    <div class="col-md-6"><div class="card-x p-4 h-100"><div class="icon-chip soft mb-3"><i class="bi {{ icon }}"></i></div><h5>{{ title }}</h5><p class="text-muted-2 mb-0">{{ text }}</p></div></div>
+    {% endfor %}
+  </div>
+  <div class="card-x p-4 mt-4"><h5>Derived facts (intermediate rules)</h5>
+    <ul class="small mb-0">{% for d in derivation %}<li><strong>{{ d.id }}</strong>: {{ d.description }}</li>{% endfor %}</ul></div>
+  <div class="text-center mt-5"><a href="{{ url_for('assessment') }}" class="btn btn-brand btn-lg">Start Career Assessment</a></div>
+</div>
+{% endblock %}

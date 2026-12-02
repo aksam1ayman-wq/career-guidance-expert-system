@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3"><div class="card-x p-3 admin-nav">
+      <div class="small text-muted-2 px-2 mb-2 fw-semibold text-uppercase">Admin</div>
+      <nav class="nav flex-column">
+        <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link {% if request.endpoint in ['admin_careers','admin_career_new','admin_career_edit'] %}active{% endif %}" href="{{ url_for('admin_careers') }}"><i class="bi bi-briefcase"></i> Careers</a>
+        <a class="nav-link {% if request.endpoint in ['admin_rules','admin_rule_detail'] %}active{% endif %}" href="{{ url_for('admin_rules') }}"><i class="bi bi-list-check"></i> Rules</a>
+      </nav>
+      <form method="post" action="{{ url_for('admin_logout') }}" class="mt-3 px-2"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-soft w-100"><i class="bi bi-box-arrow-right"></i> Log out</button></form>
+    </div></div>
+    <div class="col-lg-9">{% block admin %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

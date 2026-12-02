@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="pill mb-3"><i class="bi bi-diagram-2"></i> Rule-based Expert System</span>
+        <h1 class="mb-3">Discover Your Perfect <span class="gradient-text">Career Path</span></h1>
+        <p class="lead mb-4">An intelligent expert system that analyzes your skills, interests, and personality to recommend the career paths that match your potential.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('assessment') }}" class="btn btn-brand btn-lg">Start Career Assessment</a>
+          <a href="#careers" class="btn btn-outline-brand btn-lg">Explore Career Paths</a>
+        </div>
+        <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-clock"></i> Takes about 5 minutes. No account needed.</p>
+      </div>
+      <div class="col-lg-6">
+        <svg viewBox="0 0 560 420" class="w-100" role="img" aria-label="Illustration of a profile flowing through rules to career recommendations">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0e7ff"/><stop offset="1" stop-color="#ede9fe"/></linearGradient>
+            <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#4f46e5" flood-opacity=".18"/></filter>
+          </defs>
+          <rect x="20" y="20" width="520" height="380" rx="28" fill="url(#g2)"/>
+          <g filter="url(#sh)"><rect x="50" y="60" width="150" height="130" rx="16" fill="#fff"/></g>
+          <circle cx="90" cy="95" r="16" fill="url(#g1)"/><rect x="115" y="86" width="64" height="8" rx="4" fill="#c7d2fe"/><rect x="115" y="102" width="40" height="8" rx="4" fill="#e0e7ff"/>
+          <rect x="68" y="130" width="114" height="8" rx="4" fill="#4f46e5" opacity=".85"/><rect x="68" y="146" width="90" height="8" rx="4" fill="#818cf8"/><rect x="68" y="162" width="104" height="8" rx="4" fill="#a5b4fc"/>
+          <g filter="url(#sh)"><rect x="235" y="140" width="90" height="140" rx="45" fill="url(#g1)"/></g>
+          <g fill="#fff"><circle cx="280" cy="185" r="9"/><circle cx="260" cy="220" r="7" opacity=".8"/><circle cx="300" cy="220" r="7" opacity=".8"/><circle cx="280" cy="250" r="7" opacity=".6"/></g>
+          <path d="M280 194L260 214M280 194L300 214M260 227L280 243M300 227L280 243" stroke="#fff" stroke-width="2" opacity=".7"/>
+          <path d="M200 125 C 220 125 225 170 235 190" stroke="#818cf8" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+          <g filter="url(#sh)"><rect x="360" y="50" width="160" height="70" rx="14" fill="#fff"/><rect x="360" y="150" width="160" height="70" rx="14" fill="#fff"/><rect x="360" y="250" width="160" height="70" rx="14" fill="#fff"/></g>
+          <g><rect x="376" y="68" width="90" height="9" rx="4" fill="#312e81"/><rect x="376" y="90" width="120" height="8" rx="4" fill="#e5e7eb"/><rect x="376" y="90" width="108" height="8" rx="4" fill="url(#g1)"/>
+             <rect x="376" y="168" width="80" height="9" rx="4" fill="#312e81"/><rect x="376" y="190" width="120" height="8" rx="4" fill="#e5e7eb"/><rect x="376" y="190" width="86" height="8" rx="4" fill="url(#g1)"/>
+             <rect x="376" y="268" width="96" height="9" rx="4" fill="#312e81"/><rect x="376" y="290" width="120" height="8" rx="4" fill="#e5e7eb"/><rect x="376" y="290" width="64" height="8" rx="4" fill="url(#g1)"/></g>
+          <path d="M325 210 C 345 210 340 85 360 85 M325 210 L360 185 M325 210 C 345 210 340 285 360 285" stroke="#7c3aed" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+          <g filter="url(#sh)"><rect x="60" y="250" width="150" height="110" rx="16" fill="#fff"/></g>
+          <text x="80" y="282" font-size="13" font-weight="700" fill="#4f46e5" font-family="Inter,sans-serif">IF skill &gt;= 4</text>
+          <text x="80" y="304" font-size="13" font-weight="700" fill="#4f46e5" font-family="Inter,sans-serif">AND interest</text>
+          <text x="80" y="326" font-size="13" font-weight="700" fill="#7c3aed" font-family="Inter,sans-serif">THEN recommend</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="margin-top:-2rem;position:relative">
+  <div class="card-x p-2"><div class="row g-0">
+    <div class="col-6 col-md-3 stat"><div class="num gradient-text">{{ stats.careers }}</div><div class="text-muted-2 small">Career paths in the knowledge base</div></div>
+    <div class="col-6 col-md-3 stat"><div class="num gradient-text">{{ stats.rules }}</div><div class="text-muted-2 small">IF-THEN production rules</div></div>
+    <div class="col-6 col-md-3 stat"><div class="num gradient-text">5</div><div class="text-muted-2 small">Weighted scoring factors</div></div>
+    <div class="col-6 col-md-3 stat"><div class="num gradient-text">13</div><div class="text-muted-2 small">Skills rated in the assessment</div></div>
+  </div></div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5"><h2 class="section-title">How It Works</h2><p class="section-sub">Three simple steps from your answers to explained, ranked career recommendations.</p></div>
+    <div class="row g-4">
+      {% for n, icon, title, text in [
+        (1, 'bi-ui-checks-grid', 'Complete Your Assessment', 'Rate your skills, pick your interests and tell us about your personality and work preferences.'),
+        (2, 'bi-diagram-3', 'AI Expert System Analyzes Your Profile', 'A rule-based expert system turns your answers into facts, runs forward chaining over its production rules and scores each career. It does not use machine learning.'),
+        (3, 'bi-stars', 'Discover Your Career Recommendations', 'See your top 3 careers with compatibility scores, the rules that fired, missing skills and a learning roadmap.')] %}
+      <div class="col-md-4"><div class="card-x card-hover p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-3"><div class="step-num">{{ n }}</div><div class="icon-chip soft"><i class="bi {{ icon }}"></i></div></div>
+        <h5>{{ title }}</h5><p class="text-muted-2 mb-0">{{ text }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="categories">
+  <div class="container">
+    <div class="text-center mb-5"><h2 class="section-title">Featured Career Categories</h2><p class="section-sub">The knowledge base covers technology, data, security, design and business careers.</p></div>
+    <div class="row g-3">
+      {% for cat, items in categories.items() %}
+      <div class="col-sm-6 col-lg-4"><div class="card-x card-hover p-4 h-100">
+        <div class="icon-chip mb-3"><i class="bi {{ items[0].icon }}"></i></div>
+        <h5 class="mb-1">{{ cat }}</h5>
+        <p class="text-muted-2 small mb-0">{{ items|map(attribute='name')|join(', ') }}</p>
+      </div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="careers">
+  <div class="container">
+    <div class="text-center mb-5"><h2 class="section-title">Career Paths</h2><p class="section-sub">Explore every career in the knowledge base, including skills, courses and roadmap.</p></div>
+    <div class="row g-4">
+      {% for c in careers %}
+      <div class="col-md-6 col-lg-4"><a href="{{ url_for('career_details', code=c.id) }}" class="text-decoration-none">
+        <div class="card-x card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3"><div class="icon-chip"><i class="bi {{ c.icon }}"></i></div>
+            <div><h5 class="mb-0">{{ c.name }}</h5><span class="small text-muted-2">{{ c.category }}</span></div></div>
+          <p class="text-muted-2 small">{{ c.description }}</p>
+          <span class="small fw-semibold">View details <i class="bi bi-arrow-right"></i></span>
+        </div></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="text-center mb-5"><h2 class="section-title">Why Use an Expert System?</h2></div>
+    <div class="row g-4">
+      {% for icon, title, text in [
+        ('bi-chat-left-text', 'Explained results', 'Every recommendation lists the rules that fired and why.'),
+        ('bi-sliders', 'Transparent scoring', 'A documented weighted formula, not a black box.'),
+        ('bi-signpost-split', 'Actionable roadmap', 'See which skills to improve and how to learn them.'),
+        ('bi-file-earmark-pdf', 'Downloadable report', 'Keep a PDF of your profile, results and roadmap.')] %}
+      <div class="col-sm-6 col-lg-3"><div class="card-x p-4 h-100"><div class="icon-chip soft mb-3"><i class="bi {{ icon }}"></i></div><h6>{{ title }}</h6><p class="text-muted-2 small mb-0">{{ text }}</p></div></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5"><a href="{{ url_for('assessment') }}" class="btn btn-brand btn-lg">Start Career Assessment</a></div>
+  </div>
+</section>
+{% endblock %}

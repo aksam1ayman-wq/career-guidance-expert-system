@@ -1,0 +1,9 @@
+{% extends "admin_base.html" %}
+{% block title %}Careers{% endblock %}
+{% block admin %}
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0">Careers</h1><a class="btn btn-brand" href="{{ url_for('admin_career_new') }}"><i class="bi bi-plus-lg"></i> Add career</a></div>
+<div class="card-x p-3"><div class="table-responsive"><table class="table table-x align-middle mb-0"><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Required skills</th><th>Rules</th><th></th></tr></thead><tbody>
+{% for c in careers %}<tr><td>{{ c.id }}</td><td class="fw-semibold">{{ c.name }}</td><td>{{ c.category }}</td><td class="small">{{ c.required_skills|map('replace','_',' ')|map('title')|join(', ') }}</td><td>{{ counts.get(c.id, 0) }}</td>
+<td class="text-end"><a class="btn btn-sm btn-soft" href="{{ url_for('admin_career_edit', code=c.id) }}">Edit</a> <a class="btn btn-sm btn-soft" href="{{ url_for('career_details', code=c.id) }}">View</a></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

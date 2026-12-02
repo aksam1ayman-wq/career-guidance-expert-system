@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Career Assessment{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<div class="field-error">{{ errors[name] }}</div>{% endif %}{% endmacro %}
+{% macro choices(name, options, field_prefix, required_msg) %}
+  <div data-required data-message="{{ required_msg }}">
+    <div class="choice-grid">
+      {% for key, opt in options.items() %}
+      <div class="choice"><input type="radio" id="{{ field_prefix }}{{ name }}_{{ key }}" name="{{ field_prefix }}{{ name }}" value="{{ key }}" {% if values.get(field_prefix ~ name) == key %}checked{% endif %}>
+        <label for="{{ field_prefix }}{{ name }}_{{ key }}">{{ opt[0] if opt is not string else opt }}</label></div>
+      {% endfor %}
+    </div>
+    {{ err(('personality_' if field_prefix == 'pers_' else 'pref_') ~ name) }}
+  </div>
+{% endmacro %}
+{% block content %}
+<div class="container py-5" style="max-width:860px">
+  <div class="text-center mb-4"><span class="pill mb-2"><i class="bi bi-ui-checks-grid"></i> Career Assessment</span>
+    <h2>Tell us about yourself</h2><p class="text-muted-2">Answer all five sections. Your answers are saved while you move between steps.</p></div>
+
+  <div class="wizard-steps mb-3">
+    {% for n in ['Personal', 'Skills', 'Interests', 'Personality', 'Preferences'] %}<div class="wizard-step" role="button">{{ loop.index }}. {{ n }}</div>{% endfor %}
+  </div>
+  <div class="progress mb-1" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" id="wizard-bar" style="width:20%"></div></div>
+  <div class="small text-muted-2 mb-4" id="wizard-label">Step 1 of 5</div>
+
+  {% if errors %}<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Some answers are missing or invalid. Please review the highlighted fields.</div>{% endif %}
+
+  <form id="assessment-form" method="post" action="{{ url_for('submit_assessment') }}" novalidate data-has-values="{{ '1' if values else '0' }}" {% if form_error_step is not none %}data-start-step="{{ form_error_step }}"{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <section class="step-panel card-x p-4 p-md-5">
+      <h4 class="mb-1"><i class="bi bi-person-circle text-primary"></i> Section A: Personal information</h4>
+      <p class="text-muted-2">Used to compare your background with each career.</p>
+      <div class="row g-3">
+        <div class="col-md-8" data-required data-message="Please enter your full name."><label class="form-label" for="full_name">Full name *</label>
+          <input class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}" id="full_name" name="full_name" type="text" maxlength="100" value="{{ values.get('full_name', '') }}" placeholder="e.g. Sara Ahmed">{{ err('full_name') }}</div>
+        <div class="col-md-4"><label class="form-label" for="age">Age (optional)</label>
+          <input class="form-control {% if errors.get('age') %}is-invalid{% endif %}" id="age" name="age" type="number" min="14" max="90" value="{{ values.get('age', '') }}">{{ err('age') }}</div>
+        <div class="col-md-6" data-required data-message="Please choose your education level."><label class="form-label" for="education_level">Education level *</label>
+          <select class="form-select {% if errors.get('education_level') %}is-invalid{% endif %}" id="education_level" name="education_level"><option value="">Choose...</option>
+            {% for k, v in kb.EDUCATION_LEVELS.items() %}<option value="{{ k }}" {% if values.get('education_level') == k %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select>{{ err('education_level') }}</div>
+        <div class="col-md-6" data-required data-message="Please enter your university major."><label class="form-label" for="university_major">University major *</label>
+          <input class="form-control {% if errors.get('university_major') %}is-invalid{% endif %}" id="university_major" name="university_major" type="text" maxlength="100" value="{{ values.get('university_major', '') }}" placeholder="e.g. Computer Science">{{ err('university_major') }}</div>
+        <div class="col-md-6" data-required data-message="Please choose your academic year."><label class="form-label" for="academic_year">Current academic year *</label>
+          <select class="form-select {% if errors.get('academic_year') %}is-invalid{% endif %}" id="academic_year" name="academic_year"><option value="">Choose...</option>
+            {% for y in kb.ACADEMIC_YEARS %}<option {% if values.get('academic_year') == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>{{ err('academic_year') }}</div>
+        <div class="col-md-6" data-required data-message="Please choose your experience level."><label class="form-label" for="experience_level">Experience level *</label>
+          <select class="form-select {% if errors.get('experience_level') %}is-invalid{% endif %}" id="experience_level" name="experience_level"><option value="">Choose...</option>
+            {% for k, v in kb.EXPERIENCE_LEVELS.items() %}<option value="{{ k }}" {% if values.get('experience_level') == k %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select>{{ err('experience_level') }}</div>
+      </div>
+    </section>
+
+    <section class="step-panel card-x p-4 p-md-5">
+      <h4 class="mb-1"><i class="bi bi-cpu text-primary"></i> Section B: Technical skills</h4>
+      <p class="text-muted-2">Rate each skill: <strong>1</strong> Beginner, <strong>2</strong> Basic, <strong>3</strong> Intermediate, <strong>4</strong> Advanced, <strong>5</strong> Expert.</p>
+      {% for key, label in kb.ASSESSED_SKILLS.items() %}
+      <div class="skill-row" data-required data-message="Please rate your {{ label }} skill.">
+        <div class="fw-semibold">{{ label }}</div>
+        <div><div class="rating" role="radiogroup" aria-label="{{ label }} rating">
+          {% for n in range(1, 6) %}<input type="radio" id="skill_{{ key }}_{{ n }}" name="skill_{{ key }}" value="{{ n }}" {% if values.get('skill_' ~ key) == n|string %}checked{% endif %}><label for="skill_{{ key }}_{{ n }}" title="{{ levels[n] }}">{{ n }}</label>{% endfor %}
+        </div>{{ err('skill_' ~ key) }}</div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="step-panel card-x p-4 p-md-5">
+      <h4 class="mb-1"><i class="bi bi-heart text-primary"></i> Section C: Personal interests</h4>
+      <p class="text-muted-2">Select every topic that interests you (at least one).</p>
+      <div data-required data-message="Select at least one interest.">
+        <div class="choice-grid">
+          {% for name in kb.INTERESTS %}
+          <div class="choice"><input type="checkbox" id="int_{{ loop.index }}" name="interests" value="{{ name }}" {% if name in values.getlist('interests') %}checked{% endif %}><label for="int_{{ loop.index }}">{{ name }}</label></div>
+          {% endfor %}
+        </div>{{ err('interests') }}
+      </div>
+    </section>
+
+    <section class="step-panel card-x p-4 p-md-5">
+      <h4 class="mb-1"><i class="bi bi-emoji-smile text-primary"></i> Section D: Personality and work preferences</h4>
+      <p class="text-muted-2">There are no right or wrong answers.</p>
+      {% for key, question, options in kb.PERSONALITY_QUESTIONS %}
+      <div class="mb-4"><div class="form-label">{{ question }} *</div>
+        {% if options is mapping %}{{ choices(key, options, 'pers_', 'Please answer this question.') }}{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="step-panel card-x p-4 p-md-5">
+      <h4 class="mb-1"><i class="bi bi-briefcase text-primary"></i> Section E: Career preferences</h4>
+      <p class="text-muted-2">Tell us what kind of work environment you are aiming for.</p>
+      <div class="mb-4"><div class="form-label">Preferred work environment *</div>{{ choices('environment', kb.ENVIRONMENTS, 'pref_', 'Please choose an environment.') }}</div>
+      <div class="mb-4" data-required data-message="Please choose a career category."><label class="form-label" for="pref_category">Preferred career category *</label>
+        <select class="form-select {% if errors.get('pref_category') %}is-invalid{% endif %}" id="pref_category" name="pref_category"><option value="">Choose...</option>
+          {% for c in kb.CATEGORIES %}<option {% if values.get('pref_category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          <option value="none" {% if values.get('pref_category') == 'none' %}selected{% endif %}>No preference</option></select>{{ err('pref_category') }}</div>
+      <div class="mb-4"><div class="form-label">Interest in remote work *</div>{{ choices('remote', kb.REMOTE_INTEREST, 'pref_', 'Please answer this question.') }}</div>
+      <div class="mb-4"><div class="form-label">Willingness to continue learning *</div>{{ choices('continue_learning', kb.LIKERT3, 'pref_', 'Please answer this question.') }}</div>
+      <div class="mb-2"><div class="form-label">Preferred balance between technical and creative tasks *</div>{{ choices('balance', kb.BALANCE, 'pref_', 'Please answer this question.') }}</div>
+    </section>
+
+    <div class="d-flex justify-content-between mt-4">
+      <button type="button" class="btn btn-soft invisible" id="btn-prev"><i class="bi bi-arrow-left"></i> Previous</button>
+      <button type="button" class="btn btn-brand" id="btn-next">Next <i class="bi bi-arrow-right"></i></button>
+      <button type="submit" class="btn btn-brand d-none" id="btn-submit"><i class="bi bi-check2-circle"></i> Submit Assessment</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>{% endblock %}

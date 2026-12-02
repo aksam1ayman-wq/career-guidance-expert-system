@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ career.name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <a href="{{ url_for('index') }}#careers" class="small"><i class="bi bi-arrow-left"></i> All career paths</a>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 my-3">
+    <div class="d-flex align-items-center gap-3"><div class="icon-chip" style="width:64px;height:64px;font-size:1.8rem"><i class="bi {{ career.icon }}"></i></div>
+      <div><h1 class="h2 mb-0">{{ career.name }}</h1><span class="badge badge-soft">{{ career.category }}</span></div></div>
+    {% if item %}<div class="d-flex align-items-center gap-3"><div class="text-end"><div class="small text-muted-2">Your compatibility</div><div class="fw-bold">{{ item.label }}</div></div><div class="score-ring" data-ring="{{ item.score }}"><span>{{ item.score|pct }}%</span></div></div>
+    {% else %}<a href="{{ url_for('assessment') }}" class="btn btn-brand">Take the assessment to see your fit</a>{% endif %}
+  </div>
+  <p class="lead text-muted-2">{{ career.description }}</p>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="card-x p-4 mb-4"><h5>Main responsibilities</h5><ul class="mb-0">{% for r in career.responsibilities %}<li>{{ r }}</li>{% endfor %}</ul></div>
+      <div class="card-x p-4 mb-4"><h5>Required skills</h5>
+        <div class="table-responsive"><table class="table table-x align-middle mb-0"><thead><tr><th>Skill</th><th>Minimum level</th>{% if item %}<th>Your level</th><th>Status</th>{% endif %}</tr></thead><tbody>
+        {% if item %}{% for d in item.skill_details %}<tr><td>{{ skill_label(d.skill) }}</td><td>{{ d.minimum }} ({{ levels[d.minimum] }})</td><td>{{ d.value if d.value is not none else 'n/a' }}</td>
+          <td>{% if d.met %}<span class="badge badge-soft badge-ok">Have it</span>{% else %}<span class="badge badge-soft badge-miss">Develop</span>{% endif %}</td></tr>{% endfor %}
+        {% else %}{% for s in career.required_skills %}<tr><td>{{ skill_label(s) }}</td><td>{{ career.min_skill_levels.get(s, 3) }} ({{ levels[career.min_skill_levels.get(s, 3)] }})</td></tr>{% endfor %}{% endif %}
+        </tbody></table></div></div>
+      {% if item %}
+      <div class="card-x p-4 mb-4"><h5>Skills you need to develop</h5>
+        {% set needs = item.explanation.skills_to_improve %}
+        {% for s in needs %}<div class="mb-2"><strong>{{ s.skill }}</strong> <span class="text-muted-2 small">({{ s.current_label }} to {{ s.needed_label }})</span><br><span class="small">{{ s.tip }}</span></div>
+        {% else %}<p class="mb-0">You already meet every required skill level for this career. Consider the next-level topics below.</p>{% endfor %}</div>
+      {% endif %}
+      <div class="card-x p-4 mb-4"><h5>Beginner-to-advanced learning roadmap</h5>
+        <div class="timeline mt-3">{% for stage in career.roadmap %}<div class="t-item"><h6 class="mb-1">{{ stage.level }}</h6><ul class="mb-0 small">{% for s in stage.steps %}<li>{{ s }}</li>{% endfor %}</ul></div>{% endfor %}</div></div>
+    </div>
+    <div class="col-lg-4">
+      {% if item %}<div class="card-x p-4 mb-4"><h5>Skills you already have</h5>
+        {% for d in item.skill_details if d.met %}<span class="badge badge-soft badge-ok me-1 mb-1">{{ skill_label(d.skill) }}</span>{% else %}<p class="small text-muted-2 mb-0">None at the minimum level yet.</p>{% endfor %}</div>{% endif %}
+      <div class="card-x p-4 mb-4"><h5>Suggested courses and resources</h5><ul class="small mb-0">{% for c in career.courses %}<li>{{ c }}</li>{% endfor %}</ul></div>
+      <div class="card-x p-4 mb-4"><h5>Possible job roles</h5>{% for r in career.job_roles %}<span class="badge badge-soft me-1 mb-1">{{ r }}</span>{% endfor %}</div>
+      <div class="card-x p-4 mb-4"><h5>Career progression</h5>
+        <ol class="small mb-0">{% for p in career.progression %}<li>{{ p }}</li>{% endfor %}</ol></div>
+      {% if career.growth_skills %}<div class="card-x p-4"><h5>Next-level topics</h5><p class="small mb-0">{{ career.growth_skills|join(', ') }}</p></div>{% endif %}
+    </div>
+  </div>
+  <div class="mt-4"><a class="btn btn-soft" href="{{ url_for('results') }}"><i class="bi bi-arrow-left"></i> Back to results</a></div>
+</div>
+{% endblock %}

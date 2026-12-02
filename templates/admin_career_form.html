@@ -1,0 +1,33 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ 'Edit' if career else 'Add' }} career{% endblock %}
+{% block admin %}
+{% set c = career or {} %}
+<h1 class="h3 mb-4">{{ 'Edit ' ~ c.name if career else 'Add a career path' }}</h1>
+<form method="post" class="card-x p-4" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-7"><label class="form-label" for="name">Career name *</label><input class="form-control" id="name" name="name" maxlength="100" value="{{ form.get('name', c.name or '') }}" required></div>
+    <div class="col-md-5"><label class="form-label" for="category">Category *</label><select class="form-select" id="category" name="category">
+      {% for cat in kb.CATEGORIES %}<option {% if form.get('category', c.category) == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></div>
+    <div class="col-12"><label class="form-label" for="description">Description *</label><textarea class="form-control" id="description" name="description" rows="2" required>{{ form.get('description', c.description or '') }}</textarea></div>
+    <div class="col-12"><div class="form-label">Required skills and minimum level *</div>
+      <div class="row g-2">
+      {% for key, label in kb.SKILL_LABELS.items() %}
+        <div class="col-sm-6 col-lg-4"><div class="d-flex align-items-center gap-2 p-2 border rounded-3">
+          <input class="form-check-input mt-0" type="checkbox" id="req_{{ key }}" name="req_{{ key }}" value="1" {% if (form and form.get('req_' ~ key)) or (not form and key in (c.required_skills or [])) %}checked{% endif %}>
+          <label class="form-check-label flex-grow-1 small" for="req_{{ key }}">{{ label }}</label>
+          <select class="form-select form-select-sm w-auto" name="min_{{ key }}" aria-label="Minimum level for {{ label }}">{% for n in range(1,6) %}<option value="{{ n }}" {% if (form.get('min_' ~ key) or (c.min_skill_levels or {}).get(key, 3))|string == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+        </div></div>{% endfor %}
+      </div></div>
+    <div class="col-md-6"><label class="form-label" for="related_interests">Related interests (comma separated)</label><input class="form-control" id="related_interests" name="related_interests" value="{{ form.get('related_interests', (c.related_interests or [])|join(', ')) }}"></div>
+    <div class="col-md-6"><label class="form-label" for="majors">Relevant majors (keywords, comma separated)</label><input class="form-control" id="majors" name="majors" value="{{ form.get('majors', (c.majors or [])|join(', ')) }}"></div>
+    {% for field, label, key in [('responsibilities','Responsibilities (one per line)','responsibilities'),('courses','Courses and resources (one per line)','courses'),('job_roles','Possible job roles (one per line)','job_roles'),('progression','Career progression (one per line)','progression'),('growth_skills','Next-level topics (one per line)','growth_skills')] %}
+    <div class="col-md-6"><label class="form-label" for="{{ field }}">{{ label }}</label><textarea class="form-control" id="{{ field }}" name="{{ field }}" rows="3">{{ form.get(field, (c[key] or [])|join('\n')) }}</textarea></div>{% endfor %}
+    {% for lvl in ['beginner','intermediate','advanced'] %}
+    <div class="col-md-4"><label class="form-label" for="roadmap_{{ lvl }}">Roadmap: {{ lvl|title }} (one per line)</label>
+      <textarea class="form-control" id="roadmap_{{ lvl }}" name="roadmap_{{ lvl }}" rows="3">{% if form %}{{ form.get('roadmap_' ~ lvl, '') }}{% else %}{% for st in (c.roadmap or []) if st.level|lower == lvl %}{{ st.steps|join('\n') }}{% endfor %}{% endif %}</textarea></div>{% endfor %}
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-brand">Save career</button><a class="btn btn-soft" href="{{ url_for('admin_careers') }}">Cancel</a></div>
+  <p class="small text-muted-2 mt-3 mb-0">New careers are scored from skills, interests and education/preferences. Production rules for a new career can be added to rules.py.</p>
+</form>
+{% endblock %}

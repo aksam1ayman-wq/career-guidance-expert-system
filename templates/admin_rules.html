@@ -1,0 +1,8 @@
+{% extends "admin_base.html" %}
+{% block title %}Production rules{% endblock %}
+{% block admin %}
+<h1 class="h3 mb-4">Production rules <span class="badge badge-soft">{{ rules|length }}</span></h1>
+<div class="card-x p-3"><div class="table-responsive"><table class="table table-x align-middle mb-0"><thead><tr><th>Rule</th><th>Then recommend</th><th>Type</th><th>Weight</th><th>Description</th></tr></thead><tbody>
+{% for r in rules %}<tr><td><a class="fw-semibold" href="{{ url_for('admin_rule_detail', rule_id=r.rule_id) }}">{{ r.rule_id }}</a></td><td>{{ careers[r.career].name }}</td><td><span class="badge badge-soft">{{ r.category }}</span></td><td>{{ r.weight|int }}</td><td class="small">{{ r.description }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
