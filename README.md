@@ -96,6 +96,13 @@ The app exposes `app` in `app.py`, which Vercel's Flask support detects. Set `SE
 ## 15. Example screenshots
 Screenshots are in `docs/screenshots/`.
 
+![Home](docs/screenshots/home.png)
+![Assessment](docs/screenshots/assessment.png)
+![Results](docs/screenshots/results.png)
+![PDF report](docs/screenshots/pdf_report.png)
+
+Live demo: https://career-guidance-expert-system-zeta.vercel.app
+
 ## Example profiles
 | Profile | Key answers | Top result | Rules fired |
 |---|---|---|---|
